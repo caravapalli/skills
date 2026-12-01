@@ -8,10 +8,12 @@ Every command is meant to be copied as is, and each step says what you should se
 
 | Host | Where it works | Separate hook-trust step | Go to |
 |---|---|---|---|
-| Claude Code | CLI and the Claude desktop app (Code tab; hooks ran in local sessions on macOS, see [limits](#claude-desktop-app-limits)) | No | [Claude Code](#claude-code) |
-| Codex | Codex CLI; the ChatGPT desktop app (Codex) is not yet confirmed | Yes | [Codex](#codex) |
-| Cursor | Cursor desktop app, not yet confirmed for this release | No | [Cursor](#cursor) |
+| Claude Code | CLI and the Claude desktop app (local Code sessions on macOS, see [limits](#claude-desktop-app-limits)) | No | [Claude Code](#claude-code) |
+| Codex | Codex CLI and the ChatGPT desktop app (Codex) | Yes | [Codex](#codex) |
+| Cursor | Cursor desktop app, experimental in this release | No | [Cursor](#cursor) |
 | Hermes Agent | Hermes Agent | No | [Hermes Agent](#hermes-agent) |
+
+The README's [Tested hosts](../README.md#tested-hosts) table lists the host versions this release was tested on.
 
 Every host section has the same shape: install, trust the hooks (Codex only), check that it works, and turn it off or remove it.
 No host needs a clone of the repository, except Cursor on a machine where no other host has the plugin.
@@ -24,7 +26,7 @@ After the host sections come [Use it](#use-it), the [doctor](#check-your-setup-w
 - `python3` must be on the `PATH` your host gives its hooks; Hermes uses its own Python instead.
 - macOS and Linux are supported; WSL 2 on Windows is not yet tested.
   On native Windows the plugin is expected to install and stay silent, because the hooks need POSIX file locks; this is not yet tested.
-- Tested minimum host versions: Claude Code 2.1.8, Codex 0.131.0 and Hermes Agent 0.6.0; newer versions are recommended.
+- This release was tested on Claude Code 2.1.333, Codex CLI 0.171.0 and Hermes Agent 0.23.5, and we recommend these versions or newer.
 - You do not need a GPU, an account or a network connection for the suggestions themselves.
 - Enable only one copy of the plugin per host, so you do not get duplicate notes.
 
@@ -87,6 +89,7 @@ To read them first, see [Where to read the hooks](#where-to-read-the-hooks).
     ```
 
     `uninstall` also deletes the plugin's data folder, `~/.claude/plugins/data/nvidia-skills-nvidia-official/`, unless you add `--keep-data`.
+    The plugin's installed code under `~/.claude/plugins/cache/nvidia-official/nvidia-skills/` can remain after `uninstall`; it holds none of your data, and you can delete that folder.
 
 - `claude plugin marketplace remove nvidia-official` removes the marketplace and every plugin installed from it.
 
@@ -122,8 +125,7 @@ In the CLI you can also type `/plugins` to open the plugin browser and install i
 
 **ChatGPT desktop app (Codex).**
 Open the **Plugins** tab, find `nvidia-skills` in the `nvidia-official` marketplace and install it.
-This release has not yet confirmed that the app runs the plugin's hooks, so check it with the prompt in [Check it works](#check-it-works-1) before relying on it.
-Then review its hooks under **Review hooks** or **Settings > Hooks**, as in the next step.
+Then review its hooks under **Review hooks** or **Settings > Hooks**, as in the next step, and check it with the prompt in [Check it works](#check-it-works-1).
 
 ### Trust the hooks
 
@@ -190,7 +192,8 @@ Its `hook trust` line should end with `trusted by --fix: 3 of 3 hooks`.
 
 ## Cursor
 
-The note is meant for the Cursor desktop app, but this release has not yet confirmed it there.
+Cursor support is experimental in this release.
+The plugin's Cursor hook adapter passes its checks, and a full run in the Cursor desktop app with this release is not yet confirmed.
 On one Cursor team account, Cursor 3.30.14 skipped local plugins (its log showed `userLocal=false`) and so showed no note.
 The Cursor agent CLI (tested on 2026.11.22) does not fire the `beforeSubmitPrompt` hook for plugins or projects, so it shows no note.
 
@@ -262,8 +265,8 @@ To update later, or on a team account, see [Cursor updates and team accounts](#c
     ```
 
     Hermes downloads that folder of [NVIDIA/skills](https://github.com/NVIDIA/skills) into `${HERMES_HOME:-~/.hermes}/plugins/nvidia-skills/` and enables it ([Hermes plugins](https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins)), with no clone on your side.
-    This command is documented by Hermes but has not yet been run end to end for this release.
-    If your Hermes has no `plugins install`, use [the linked install](#hermes-without-plugins-install) instead.
+    Hermes scans a plugin before it installs it, and the scan can stop and ask you to review it.
+    If the install does not complete, or your Hermes has no `plugins install`, use [the linked install](#hermes-without-plugins-install), which is the route tested for this release on Hermes Agent 0.23.5.
 
 2. Confirm that the plugin is listed.
 
@@ -378,10 +381,10 @@ Codex runs trusted hooks outside its sandbox, so it asks you to [review and trus
 
 | What you see | Why, and what to do |
 |---|---|
-| No note on a prompt | Prompts that are not NVIDIA work get no note by design. Try the first prompt in [Use it](#use-it), and run the [doctor](#check-your-setup-with-the-doctor). |
+| No note on a prompt | Prompts that are not NVIDIA work get no note by design, and some starter prompts are answered by the Finder skill instead of the hook. Try the first prompt in [Use it](#use-it), and run the [doctor](#check-your-setup-with-the-doctor). |
 | No note in Codex, or only in some runs | Codex skips untrusted hooks; `codex exec` skips them without a message. The doctor shows how many are trusted; trust them as in [Codex](#codex), and again if an update changes them. |
 | Codex says hooks need review | The count covers every hook Codex has loaded, not only this plugin's three. Review each source before trusting it. |
-| No note on Cursor | The note arrives with the turn's first tool result, and the Cursor agent CLI does not run the prompt hook. Try the desktop app (not yet confirmed for this release) with a prompt that makes the agent read a file. |
+| No note on Cursor | The note arrives with the turn's first tool result, and the Cursor agent CLI does not run the prompt hook. Try the desktop app, where support is experimental, with a prompt that makes the agent read a file. |
 | No note on Claude Code under managed settings | An organization setting `allowManagedHooksOnly` blocks plugin hooks. Ask your administrator. |
 | No note on native Windows | The hooks need POSIX file locks and return `{}`. Use macOS or Linux; WSL 2 is not yet tested. |
 | A new NVIDIA skill is never suggested | The catalog is pinned to one commit; skills added later appear when a release moves the pin. |
@@ -407,7 +410,7 @@ That two-command form and `claude plugin list` need Claude Code 2.1.8 or later; 
 
 - The app's documentation does not describe adding a marketplace from the app, so run `claude plugin marketplace add NVIDIA/skills` once in a terminal if `nvidia-official` is not listed.
 - Plugins are not available in WSL sessions or cloud sessions of the desktop app ([desktop](https://code.claude.com/docs/en/desktop)).
-- The app's documentation does not say whether it runs plugin hooks; in local sessions on macOS with its bundled Claude Code 2.1.331, all three hooks of this plugin ran.
+- The app's documentation does not say whether it runs plugin hooks; in local sessions on macOS with desktop app 7.37095.0, the prompt hook added the note for the matching prompt and nothing for the unrelated one.
 - The app adds its own `<system-reminder>` text to the first message of a session, and Claude Code passes it to the prompt hook; the plugin removes such blocks before matching, so only your words choose the skills.
 
 ### Codex trust written by the doctor
