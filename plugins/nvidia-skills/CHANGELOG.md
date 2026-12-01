@@ -2,6 +2,15 @@
 
 Release notes for `nvidia-skills` (NVIDIA Skill Finder), newest first.
 
+## 2.0.1
+
+This release changes only the documentation; the hooks, scripts and bundled skill are the same as in 2.0.0.
+
+- **Tested hosts.** [README.md](README.md#tested-hosts) lists the version of each host we tested and what each test covered.
+- **Install.** Each host has one install path in the README, and Cursor now imports the plugin installed for Claude Code; a local copy is still supported.
+- **Hermes Agent.** The install notes say that Hermes scans the plugin and asks you to confirm before it installs it.
+- **Starter prompts.** The README explains that the starter prompts are answered by the Finder skill, so some of them get no hook note.
+
 ## 2.0.0
 
 This release adds local skill suggestions to the plugin.

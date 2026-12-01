@@ -174,5 +174,5 @@ When set in the Python hook's environment, `COMPASS_DATA_DIR` takes precedence o
 
 - `python3` 3.9 or later on the `PATH` that Claude Code, Codex or Cursor gives its hooks.
 - Hermes runs the plugin with the Python Hermes itself runs on (`sys.executable` in `hermes/__init__.py`), so the `PATH` Python does not matter there; Hermes 0.19.0 needs Python 3.11 to 3.13.
-- macOS or Linux; WSL 2 on Windows is not yet tested, and the hooks rely on POSIX file locks, so on native Windows the plugin is expected to install while `launch.py` prints `{}` and exits 0; this is not yet tested.
+- macOS or Linux; Windows is not supported, because the hooks rely on POSIX file locks.
 - No package installs and no network access: the plugin imports only the Python standard library and its own `scripts/lib/`.

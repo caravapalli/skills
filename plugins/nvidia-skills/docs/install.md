@@ -10,13 +10,13 @@ Every command is meant to be copied as is, and each step says what you should se
 |---|---|---|---|
 | Claude Code | CLI and the Claude desktop app (local Code sessions on macOS, see [limits](#claude-desktop-app-limits)) | No | [Claude Code](#claude-code) |
 | Codex | Codex CLI and the ChatGPT desktop app (Codex) | Yes | [Codex](#codex) |
-| Cursor | Cursor desktop app, experimental in this release | No | [Cursor](#cursor) |
+| Cursor | Cursor desktop app, which imports the plugin from Claude Code | No | [Cursor](#cursor) |
 | Hermes Agent | Hermes Agent | No | [Hermes Agent](#hermes-agent) |
 
-The README's [Tested hosts](../README.md#tested-hosts) table lists the host versions this release was tested on.
+The README's [Tested hosts](../README.md#tested-hosts) table lists the host versions we tested.
 
 Every host section has the same shape: install, trust the hooks (Codex only), check that it works, and turn it off or remove it.
-No host needs a clone of the repository, except Cursor on a machine where no other host has the plugin.
+No host needs a clone of the repository.
 After the host sections come [Use it](#use-it), the [doctor](#check-your-setup-with-the-doctor), the [offline self-test](#offline-self-test), [why hooks need your trust](#why-hooks-need-your-trust) and [Troubleshooting](#troubleshooting).
 
 ## Before you start
@@ -24,9 +24,8 @@ After the host sections come [Use it](#use-it), the [doctor](#check-your-setup-w
 **Checklist:** `python3` 3.9 or later, macOS or Linux, and no GPU needed.
 
 - `python3` must be on the `PATH` your host gives its hooks; Hermes uses its own Python instead.
-- macOS and Linux are supported; WSL 2 on Windows is not yet tested.
-  On native Windows the plugin is expected to install and stay silent, because the hooks need POSIX file locks; this is not yet tested.
-- This release was tested on Claude Code 2.1.333, Codex CLI 0.171.0 and Hermes Agent 0.23.5, and we recommend these versions or newer.
+- macOS and Linux are supported; Windows is not, because the hooks need POSIX file locks.
+- We tested the plugin on Claude Code 2.1.333, Codex CLI 0.171.0, Cursor 3.29.15 and Hermes Agent 0.23.5, and we recommend these versions or newer.
 - You do not need a GPU, an account or a network connection for the suggestions themselves.
 - Enable only one copy of the plugin per host, so you do not get duplicate notes.
 
@@ -66,7 +65,7 @@ To read them first, see [Where to read the hooks](#where-to-read-the-hooks).
 1. Run the doctor for Claude Code.
 
     ```bash
-    python3 ~/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.0/scripts/doctor.py --host claude-code
+    python3 ~/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/doctor.py --host claude-code
     ```
 
     You should see `OK` on every line and `doctor: healthy`.
@@ -144,7 +143,7 @@ Later, `/hooks` in the CLI, or **Settings > Hooks** in the desktop app, shows th
 There, let the doctor trust this plugin's three hooks and nothing else:
 
 ```bash
-python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.0/scripts/doctor.py --host codex --fix
+python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/doctor.py --host codex --fix
 ```
 
 Its `hook trust` line should end with `trusted by --fix: 3 of 3 hooks`.
@@ -155,7 +154,7 @@ Its `hook trust` line should end with `trusted by --fix: 3 of 3 hooks`.
 1. Run the doctor for Codex.
 
     ```bash
-    python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.0/scripts/doctor.py --host codex
+    python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/doctor.py --host codex
     ```
 
     You should see a `hook trust` line saying `3 of 3 hooks trusted`, and `doctor: healthy`.
@@ -177,7 +176,7 @@ Its `hook trust` line should end with `trusted by --fix: 3 of 3 hooks`.
        You should see `"tables_removed": 3` if the hooks were trusted.
 
         ```bash
-        python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.0/scripts/codex_hook_trust.py remove --plugin nvidia-skills@nvidia-official
+        python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/codex_hook_trust.py remove --plugin nvidia-skills@nvidia-official
         ```
 
     2. Once that succeeds, remove the plugin.
@@ -192,61 +191,50 @@ Its `hook trust` line should end with `trusted by --fix: 3 of 3 hooks`.
 
 ## Cursor
 
-Cursor support is experimental in this release.
-The plugin's Cursor hook adapter passes its checks, and a full run in the Cursor desktop app with this release is not yet confirmed.
-On one Cursor team account, Cursor 3.30.14 skipped local plugins (its log showed `userLocal=false`) and so showed no note.
-The Cursor agent CLI (tested on 2026.11.22) does not fire the `beforeSubmitPrompt` hook for plugins or projects, so it shows no note.
+The Cursor desktop app runs the plugin's hooks.
+Cursor cannot add context when you submit a prompt, so the note reaches the agent with the turn's first tool result.
+The Cursor agent CLI does not run plugin prompt hooks, so use the desktop app.
 
 ### Install
 
-Cursor loads a plugin copied into `~/.cursor/plugins/local/` ([Cursor plugins](https://cursor.com/docs/plugins)), and Cursor has no command that installs one from a repository for a single user.
-These steps reuse the copy you already installed for Claude Code, with no clone.
-
-1. Quit Cursor.
-2. Create the local plugins folder.
+1. Install the plugin for Claude Code, as in [Claude Code](#claude-code).
 
     ```bash
-    mkdir -p ~/.cursor/plugins/local
+    claude plugin install nvidia-skills --marketplace NVIDIA/skills
     ```
 
-3. Copy the installed plugin into it.
+2. Open the Cursor desktop app.
+   Cursor imports plugins installed for Claude Code, and you should see `nvidia-skills` under **Customize > Plugins**, marked **Imported**.
+   If it is not listed, turn on the import of Claude Code plugins in Cursor's settings.
 
-    ```bash
-    cp -R ~/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.0 ~/.cursor/plugins/local/nvidia-skills
-    ```
-
-    From a Codex install, copy `~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.0` instead.
-    Copy the folder rather than linking it, because Cursor does not load a link.
-    With no other host on this machine, use [the shallow-clone install](#cursor-without-another-host) instead.
-
-4. Reopen Cursor.
-   You should see `nvidia-skills` 2.0.0 in its plugin settings.
+To use Cursor without Claude Code, or on an account that loads local plugins, you can instead [copy the plugin into Cursor](#cursor-local-copy).
+Use one of the two ways, not both, so that you do not get duplicate notes.
 
 **Trust the hooks.**
-Cursor shows no separate hook-trust prompt for a local plugin: copying the folder into `~/.cursor/plugins/local/` is your approval.
-To read the hooks before you reopen Cursor, see [Where to read the hooks](#where-to-read-the-hooks).
-
-To update later, or on a team account, see [Cursor updates and team accounts](#cursor-updates-and-team-accounts).
+Cursor shows no separate hook-trust prompt: installing the plugin, or copying it into Cursor's local plugins folder, is your approval.
+To read the hooks first, see [Where to read the hooks](#where-to-read-the-hooks).
 
 ### Check it works
 
 1. Run the doctor for Cursor.
 
     ```bash
-    python3 ~/.cursor/plugins/local/nvidia-skills/scripts/doctor.py --host cursor
+    python3 ~/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/doctor.py --host cursor
     ```
 
     You should see `doctor: healthy`.
+    With a local copy, run `~/.cursor/plugins/local/nvidia-skills/scripts/doctor.py` instead.
     Whether the plugin is turned on lives in Cursor's settings, which the doctor cannot read.
 
 2. In a project with at least one file, send `speed up this pandas groupby on my GPU` and let the agent read a file.
-   The agent should receive a note listing `accelerated-computing-cudf`; [Use it](#use-it) shows how to see the note.
-   Cursor cannot attach context at prompt time, so the note arrives with the turn's first tool result, and a turn in which the agent runs no tool shows no note.
+   The agent should receive a note listing `accelerated-computing-cudf` with the file's contents; [Use it](#use-it) shows how to see the note.
+   A turn in which the agent runs no tool gets no note.
 
 ### Turn it off or remove it
 
-- To pause, turn it off in Cursor's plugin settings.
-- To remove, uninstall it there, or delete the folder with Cursor closed:
+- To pause, turn it off under **Customize > Plugins**.
+- To remove an imported plugin, uninstall it from Claude Code, as in [Claude Code](#claude-code).
+- To remove a local copy, delete its folder with Cursor closed:
 
     ```bash
     rm -rf ~/.cursor/plugins/local/nvidia-skills
@@ -265,8 +253,8 @@ To update later, or on a team account, see [Cursor updates and team accounts](#c
     ```
 
     Hermes downloads that folder of [NVIDIA/skills](https://github.com/NVIDIA/skills) into `${HERMES_HOME:-~/.hermes}/plugins/nvidia-skills/` and enables it ([Hermes plugins](https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins)), with no clone on your side.
-    Hermes scans a plugin before it installs it, and the scan can stop and ask you to review it.
-    If the install does not complete, or your Hermes has no `plugins install`, use [the linked install](#hermes-without-plugins-install), which is the route tested for this release on Hermes Agent 0.23.5.
+    Hermes scans the plugin before it installs it and asks you to confirm.
+    If your Hermes has no `plugins install`, use [the linked install](#hermes-without-plugins-install) instead.
 
 2. Confirm that the plugin is listed.
 
@@ -384,9 +372,9 @@ Codex runs trusted hooks outside its sandbox, so it asks you to [review and trus
 | No note on a prompt | Prompts that are not NVIDIA work get no note by design, and some starter prompts are answered by the Finder skill instead of the hook. Try the first prompt in [Use it](#use-it), and run the [doctor](#check-your-setup-with-the-doctor). |
 | No note in Codex, or only in some runs | Codex skips untrusted hooks; `codex exec` skips them without a message. The doctor shows how many are trusted; trust them as in [Codex](#codex), and again if an update changes them. |
 | Codex says hooks need review | The count covers every hook Codex has loaded, not only this plugin's three. Review each source before trusting it. |
-| No note on Cursor | The note arrives with the turn's first tool result, and the Cursor agent CLI does not run the prompt hook. Try the desktop app, where support is experimental, with a prompt that makes the agent read a file. |
+| No note on Cursor | The note arrives with the turn's first tool result, and the Cursor agent CLI does not run the prompt hook. Use the desktop app with a prompt that makes the agent read a file, and check that `nvidia-skills` is listed under **Customize > Plugins**. |
 | No note on Claude Code under managed settings | An organization setting `allowManagedHooksOnly` blocks plugin hooks. Ask your administrator. |
-| No note on native Windows | The hooks need POSIX file locks and return `{}`. Use macOS or Linux; WSL 2 is not yet tested. |
+| No note on Windows | The hooks need POSIX file locks, so on Windows they return `{}`. Use macOS or Linux. |
 | A new NVIDIA skill is never suggested | The catalog is pinned to one commit; skills added later appear when a release moves the pin. |
 
 To see why a prompt did or did not get a note, turn on the local decision log (`stage_log`, see [Options](how-it-works.md#options)) and run `python3 scripts/compass_ctl.py last --data-dir "<plugin data folder>"` from the plugin folder.
@@ -419,20 +407,30 @@ That two-command form and `claude plugin list` need Claude Code 2.1.8 or later; 
 It trusts this plugin's three hooks and nothing else.
 It is safe to rerun after an update, and on any failure it restores `config.toml` byte for byte.
 
-### Cursor without another host
+### Cursor local copy
 
-With no Claude Code or Codex install on this machine, take the plugin from a shallow clone in a new temporary folder, then delete that folder.
-Quit Cursor first, run the command, then reopen Cursor.
+Cursor also loads a plugin copied into `~/.cursor/plugins/local/` ([Cursor plugins](https://cursor.com/docs/plugins)).
+Quit Cursor first, copy the plugin, then reopen Cursor; copy the folder rather than linking it, because Cursor does not load a link.
+
+```bash
+mkdir -p ~/.cursor/plugins/local && cp -R ~/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.1 ~/.cursor/plugins/local/nvidia-skills
+```
+
+From a Codex install, copy `~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.1` instead.
+With no other host on this machine, take the plugin from a shallow clone in a new temporary folder, then delete that folder.
 Each step runs only if the one before it succeeded, and the delete touches only the temporary folder.
 
 ```bash
 tmp="$(mktemp -d)" && git clone --depth 1 https://github.com/NVIDIA/skills.git "$tmp/skills" && mkdir -p ~/.cursor/plugins/local && cp -R "$tmp/skills/plugins/nvidia-skills" ~/.cursor/plugins/local/nvidia-skills && rm -rf "$tmp"
 ```
 
+After you reopen Cursor, you should see `nvidia-skills` 2.0.1 under **Customize > Plugins**.
+
 ### Cursor updates and team accounts
 
-- To update later, delete `~/.cursor/plugins/local/nvidia-skills` with Cursor closed and copy the new version the same way.
-- On a team account, Cursor loads local plugins only if the team admin allows local plugin imports, and an admin can instead add NVIDIA/skills as a team marketplace in the Cursor dashboard.
+- An imported plugin updates with Claude Code.
+  To update a local copy, delete `~/.cursor/plugins/local/nvidia-skills` with Cursor closed and copy the new version the same way.
+- On a team account, Cursor loads local plugins only if the team admin allows local plugin imports, so use the import from Claude Code there; an admin can also add NVIDIA/skills as a team marketplace in the Cursor dashboard.
 
 ### Hermes without plugins install
 

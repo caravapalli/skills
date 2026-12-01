@@ -17,54 +17,51 @@ You decide whether to install any skill it suggests.
 ## Install
 
 The plugin is listed as `nvidia-skills` in the `nvidia-official` marketplace of [NVIDIA/skills](https://github.com/NVIDIA/skills).
-It needs `python3` 3.9 or later on macOS or Linux, and no GPU; WSL 2 on Windows is not yet tested.
+It needs `python3` 3.9 or later on macOS or Linux, and no GPU.
+Install it on your host as shown below, then start a new session in your project.
 
-Claude Code (2.1.292 or later):
+**Claude Code** (CLI, and the **Code** tab of the Claude desktop app, which reads the same plugins):
 
 ```bash
 claude plugin install nvidia-skills --marketplace NVIDIA/skills
 ```
 
-Codex CLI:
+**Codex** (CLI, and the ChatGPT desktop app, where you can also install it from the **Plugins** tab):
 
 ```bash
 codex plugin marketplace add NVIDIA/skills
 codex plugin add nvidia-skills@nvidia-official
 ```
 
-Then start a new session in your project.
-Codex asks you to review the plugin's hooks before they run; choose **Review hooks** and trust the three from `nvidia-skills`.
-In the ChatGPT desktop app (Codex), install it from the **Plugins** tab instead and trust the hooks the same way; the Codex IDE extension does not support plugins.
+Codex runs a plugin's hooks only after you trust them, so when it shows **Hooks need review**, choose **Review hooks** and trust the three from `nvidia-skills`.
 
-Claude desktop app: a plugin installed with the Claude Code command above also appears in the app's **Code** tab, or click **+** next to the prompt box and choose **Add plugins**.
-The hooks run in the app's local sessions on macOS, and the [desktop app limits](docs/install.md#claude-desktop-app-limits) describe the cases where they do not.
+**Cursor** (desktop app): install the plugin for Claude Code with the command above, and Cursor imports it.
+It then appears in Cursor under **Customize > Plugins**, marked **Imported**.
 
-Hermes Agent:
+**Hermes Agent:**
 
 ```bash
 hermes plugins install NVIDIA/skills/plugins/nvidia-skills --enable
 ```
 
-Hermes scans a plugin before it installs it, and the scan can stop and ask you to review it.
-If the install does not complete, the [linked install](docs/install.md#hermes-without-plugins-install) is the route tested for this release.
+Hermes scans the plugin before it installs it and asks you to confirm.
 
-Cursor loads only a local copy, which you make by copying the plugin folder that Claude Code or Codex installed.
 To check any host, run `python3 <plugin copy>/scripts/doctor.py`: it reports what is installed, enabled and trusted, runs the prompt hook once, and prints the one command that fixes each problem.
-The [install and use guide](docs/install.md) has the full flow for each host: install, why and how to trust the hooks, how to check it works, and how to turn it off or remove it.
+The [install and use guide](docs/install.md) has the full flow for each host, including the plugin path for `<plugin copy>`, other ways to install, and how to turn the plugin off or remove it.
 
 ### Tested hosts
 
-We tested this release (2.0.0) on each host below on December 1, 2026.
-Each test sent a matching prompt, which must receive a note naming `accelerated-computing-cudf`, and an unrelated prompt, which must receive no note.
+We tested the plugin on each host below on December 1, 2026, with release 2.0.0; release 2.0.1 changes only the documentation.
+Each test sent a matching prompt, which received a note naming `accelerated-computing-cudf`, and an unrelated prompt, which received no note.
 
-| Host | Status | What we tested | Trust step for the hooks | Guide |
+| Host | Version tested | What we tested | Trust step for the hooks | Guide |
 |---|---|---|---|---|
-| Claude Code CLI | Verified | Claude Code 2.1.333: install from the marketplace, both prompts, and removal | None beyond installing; read the hooks with `/hooks` | [Claude Code](docs/install.md#claude-code) |
-| Claude desktop app, local Code sessions on macOS | Verified | Desktop app 7.37095.0: both prompts | None beyond installing | [Claude Code](docs/install.md#claude-code) |
-| Codex CLI | Verified | codex-cli 0.171.0: install from the marketplace, hook trust, both prompts, removal of the trust and the plugin | Review and trust them in Codex, or run `doctor.py --fix` when headless | [Codex](docs/install.md#codex) |
-| ChatGPT desktop app (Codex) on macOS | Verified | The app's Codex runtime 0.167.0-alpha.4.1: both prompts | Review and trust them in the app | [Codex](docs/install.md#codex) |
-| Hermes Agent | Verified with the linked install | Hermes Agent 0.23.5: linked install, both prompts, the optional GPU guard, and disable | None beyond enabling the plugin | [Hermes Agent](docs/install.md#hermes-agent) |
-| Cursor desktop app | Experimental | The Cursor hook adapter passes its checks; a full run in the Cursor desktop app with this release is not yet confirmed, and the Cursor agent CLI shows no note | None beyond copying the folder | [Cursor](docs/install.md#cursor) |
+| Claude Code CLI | 2.1.333 | Install from the marketplace, both prompts, and removal | None beyond installing; read the hooks with `/hooks` | [Claude Code](docs/install.md#claude-code) |
+| Claude desktop app, local Code sessions on macOS | 7.37095.0 | Both prompts | None beyond installing | [Claude Code](docs/install.md#claude-code) |
+| Codex CLI | 0.171.0 | Install from the marketplace, hook trust, both prompts, and removal of the trust and the plugin | Review and trust them in Codex, or run `doctor.py --fix` when headless | [Codex](docs/install.md#codex) |
+| ChatGPT desktop app (Codex) on macOS | Codex runtime 0.167.0-alpha.4.1 | Both prompts | Review and trust them in the app | [Codex](docs/install.md#codex) |
+| Cursor desktop app on macOS | 3.29.15 | The plugin imported from Claude Code, and both prompts | None beyond installing it for Claude Code | [Cursor](docs/install.md#cursor) |
+| Hermes Agent | 0.23.5 | Linked install, both prompts, the optional GPU guard, and disable | None beyond enabling the plugin | [Hermes Agent](docs/install.md#hermes-agent) |
 
 ## Try it
 
@@ -124,8 +121,8 @@ Options such as `per_prompt_pick` (turn the note off), `stage_log` (local decisi
 ## Status and support
 
 - This is an early release, so options and note wording may change between releases; [CHANGELOG.md](CHANGELOG.md) lists each change.
-- Supported hosts are Claude Code, Codex and Hermes Agent on macOS and Linux, and Cursor support is experimental.
-  [Tested hosts](#tested-hosts) lists the version of each host this release was tested on and what each test covered.
+- Supported hosts are Claude Code, Codex, Cursor and Hermes Agent on macOS and Linux.
+  [Tested hosts](#tested-hosts) lists the version of each host we tested and what each test covered.
 - Claude Code, Codex, ChatGPT, Cursor, Hermes Agent and other product names mentioned here are trademarks of their owners; this plugin is not affiliated with or endorsed by them.
 - Issues and pull requests from outside NVIDIA are not reviewed or merged at this time, as described in [Contributing](#contributing).
 - Report a security problem privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
