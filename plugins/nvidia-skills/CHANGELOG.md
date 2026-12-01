@@ -20,7 +20,7 @@ Up to 1.5.0, the plugin shipped only the `nvidia-skill-finder` skill.
   Each suggestion has a one-line description, a link at the pinned commit and a pinned install command; the plugin never runs that command, and installing a skill needs your approval.
   The hook runs locally, reads only the current prompt, makes no network request and sends no telemetry; when nothing fits, the turn is left unchanged.
 - **Supported hosts.** Claude Code, Codex, Cursor and Hermes Agent, each with its own hooks file.
-  Cursor support is experimental, and [Tested hosts](README.md#tested-hosts) lists the host versions this release was tested on.
+  Cursor runs the hooks in its desktop app, and [Tested hosts](README.md#tested-hosts) lists the host versions this release was tested on.
 - **No root `plugin.json`.** The plugin ships no Agent Plugins manifest at its root, because Codex loads no plugin hooks when one is present.
   Claude Code, Codex and Cursor read their own manifests in `.claude-plugin/`, `.codex-plugin/` and `.cursor-plugin/`; a client that reads only the root `plugin.json` no longer finds the plugin, which is why this is a major version.
 - **Hook trust on Codex.** Codex asks you to review and trust the plugin's hooks before they run; [`docs/install.md`](docs/install.md) explains why and how.

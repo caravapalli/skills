@@ -57,11 +57,12 @@ Each test sent a matching prompt, which received a note naming `accelerated-comp
 | Host | Version tested | What we tested | Trust step for the hooks | Guide |
 |---|---|---|---|---|
 | Claude Code CLI | 2.1.333 | Install from the marketplace, both prompts, and removal | None beyond installing; read the hooks with `/hooks` | [Claude Code](docs/install.md#claude-code) |
-| Claude desktop app, local Code sessions on macOS | 7.37095.0 | Both prompts | None beyond installing | [Claude Code](docs/install.md#claude-code) |
+| Claude desktop app, local Code sessions on macOS | 7.37095.0 | Install from the app's plugin browser, and both prompts | None beyond installing | [Claude Code](docs/install.md#claude-code) |
 | Codex CLI | 0.171.0 | Install from the marketplace, hook trust, both prompts, and removal of the trust and the plugin | Review and trust them in Codex, or run `doctor.py --fix` when headless | [Codex](docs/install.md#codex) |
 | ChatGPT desktop app (Codex) on macOS | Codex runtime 0.167.0-alpha.4.1 | Both prompts | Review and trust them in the app | [Codex](docs/install.md#codex) |
 | Cursor desktop app on macOS | 3.29.15 | The plugin imported from Claude Code, and both prompts | None beyond installing it for Claude Code | [Cursor](docs/install.md#cursor) |
-| Hermes Agent | 0.23.5 | Linked install, both prompts, the optional GPU guard, and disable | None beyond enabling the plugin | [Hermes Agent](docs/install.md#hermes-agent) |
+| Hermes Agent | 0.23.5 | Install from GitHub, linked install, both prompts, the optional GPU guard, and disable | Confirm the install when Hermes asks | [Hermes Agent](docs/install.md#hermes-agent) |
+| Claude Code CLI and Codex CLI on Ubuntu 24.04 (ARM64) | 2.1.332 and 0.171.0 | Install from the marketplace, both prompts, and removal | As on macOS | [Claude Code](docs/install.md#claude-code), [Codex](docs/install.md#codex) |
 
 ## Try it
 

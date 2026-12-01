@@ -205,7 +205,7 @@ The Cursor agent CLI does not run plugin prompt hooks, so use the desktop app.
 
 2. Open the Cursor desktop app.
    Cursor imports plugins installed for Claude Code, and you should see `nvidia-skills` under **Customize > Plugins**, marked **Imported**.
-   If it is not listed, turn on the import of Claude Code plugins in Cursor's settings.
+   If it is not listed, turn on **Cursor Settings > Agents > Third-Party Imports > Include Third-Party Plugins, Skills, and Other Configs**, then reload the window.
 
 To use Cursor without Claude Code, or on an account that loads local plugins, you can instead [copy the plugin into Cursor](#cursor-local-copy).
 Use one of the two ways, not both, so that you do not get duplicate notes.
@@ -216,14 +216,14 @@ To read the hooks first, see [Where to read the hooks](#where-to-read-the-hooks)
 
 ### Check it works
 
-1. Run the doctor for Cursor.
+1. Check that the plugin is loaded.
+   For an imported plugin, check that `nvidia-skills` is listed under **Customize > Plugins**, marked **Imported**; the doctor's Cursor check looks only for a local copy, so it does not apply here.
+   For a local copy, run the doctor and look for `doctor: healthy`.
 
     ```bash
-    python3 ~/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/doctor.py --host cursor
+    python3 ~/.cursor/plugins/local/nvidia-skills/scripts/doctor.py --host cursor
     ```
 
-    You should see `doctor: healthy`.
-    With a local copy, run `~/.cursor/plugins/local/nvidia-skills/scripts/doctor.py` instead.
     Whether the plugin is turned on lives in Cursor's settings, which the doctor cannot read.
 
 2. In a project with at least one file, send `speed up this pandas groupby on my GPU` and let the agent read a file.
@@ -254,6 +254,7 @@ To read the hooks first, see [Where to read the hooks](#where-to-read-the-hooks)
 
     Hermes downloads that folder of [NVIDIA/skills](https://github.com/NVIDIA/skills) into `${HERMES_HOME:-~/.hermes}/plugins/nvidia-skills/` and enables it ([Hermes plugins](https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins)), with no clone on your side.
     Hermes scans the plugin before it installs it and asks you to confirm.
+    Because the plugin comes from GitHub rather than a source Hermes has reviewed, the scan may report the install as blocked and then ask `Install anyway?`; answer `y` if you trust the source.
     If your Hermes has no `plugins install`, use [the linked install](#hermes-without-plugins-install) instead.
 
 2. Confirm that the plugin is listed.
@@ -372,8 +373,9 @@ Codex runs trusted hooks outside its sandbox, so it asks you to [review and trus
 | No note on a prompt | Prompts that are not NVIDIA work get no note by design, and some starter prompts are answered by the Finder skill instead of the hook. Try the first prompt in [Use it](#use-it), and run the [doctor](#check-your-setup-with-the-doctor). |
 | No note in Codex, or only in some runs | Codex skips untrusted hooks; `codex exec` skips them without a message. The doctor shows how many are trusted; trust them as in [Codex](#codex), and again if an update changes them. |
 | Codex says hooks need review | The count covers every hook Codex has loaded, not only this plugin's three. Review each source before trusting it. |
-| No note on Cursor | The note arrives with the turn's first tool result, and the Cursor agent CLI does not run the prompt hook. Use the desktop app with a prompt that makes the agent read a file, and check that `nvidia-skills` is listed under **Customize > Plugins**. |
+| No note on Cursor | The note arrives with the turn's first tool result, and the Cursor agent CLI does not run the prompt hook. Use the desktop app with a prompt that makes the agent read a file, and check that `nvidia-skills` is listed under **Customize > Plugins**. If it is listed as **Imported** and still no note arrives, install it again for Claude Code and reload the Cursor window. |
 | No note on Claude Code under managed settings | An organization setting `allowManagedHooksOnly` blocks plugin hooks. Ask your administrator. |
+| The doctor says Hermes has the plugin disabled, but `hermes plugins list` shows it enabled | The doctor can misread `config.yaml` when another top-level section follows `plugins`. Trust `hermes plugins list` and the prompt in [Check it works](#check-it-works-3). |
 | No note on Windows | The hooks need POSIX file locks, so on Windows they return `{}`. Use macOS or Linux. |
 | A new NVIDIA skill is never suggested | The catalog is pinned to one commit; skills added later appear when a release moves the pin. |
 
