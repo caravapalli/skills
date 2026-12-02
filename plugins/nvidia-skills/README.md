@@ -1,8 +1,9 @@
-# NVIDIA Skill Finder
+# NVIDIA Skills
 
-The `nvidia-skills` plugin helps coding agents discover and use NVIDIA skills that fit the developer's request.
-Skill Finder uses keyword and semantic matching against a bundled catalog on your machine, so the lookup needs no additional model call or external routing service.
-When a skill matches, the plugin adds a short recommendation to your agent's context so you can review the skill before deciding whether to install it.
+The `nvidia-skills` plugin helps coding agents discover and use the right NVIDIA skill for a developer's request, with little run-time overhead and without an additional LLM call or an external service for routing.
+
+As the NVIDIA skills ecosystem continues to grow, we have designed Skill Finder to improve skill discovery and invocation across coding agents while minimizing runtime overhead and context consumption.
+Skill Finder leverages a lightweight combination of semantic and keyword-based retrieval to proactively recommend relevant skills, with the routing happening entirely on the user's machine without additional LLM inference or network calls.
 
 [Install](#install) · [Try it](#try-it) · [How it works](docs/how-it-works.md) · [Security](SECURITY.md)
 
