@@ -4,12 +4,11 @@ Release notes for `nvidia-skills` (NVIDIA Skill Finder), newest first.
 
 ## 2.0.1
 
-This release changes only the documentation; the hooks, scripts and bundled skill are the same as in 2.0.0.
+This documentation release clarifies how to install, verify, and remove Skill Finder on each host, with separate instructions for Cursor's Claude Code import and for Hermes scanner review.
+The runtime and bundled Finder skill are unchanged from 2.0.0.
 
-- **Tested hosts.** [README.md](README.md#tested-hosts) lists the version of each host we tested and what each test covered.
-- **Install.** Each host has one install path in the README, and Cursor now imports the plugin installed for Claude Code; a local copy is still supported.
-- **Hermes Agent.** The install notes say that Hermes scans the plugin and asks you to confirm before it installs it.
-- **Starter prompts.** The README explains that the starter prompts are answered by the Finder skill, so some of them get no hook note.
+- The [tested-host table](README.md#tested-hosts) records the package and host versions used for the baseline checks.
+- The [install guide](docs/install.md) pairs a relevant prompt with an unrelated control and explains how to inspect the recommendation.
 
 ## 2.0.0
 
@@ -20,7 +19,7 @@ Up to 1.5.0, the plugin shipped only the `nvidia-skill-finder` skill.
   Each suggestion has a one-line description, a link at the pinned commit and a pinned install command; the plugin never runs that command, and installing a skill needs your approval.
   The hook runs locally, reads only the current prompt, makes no network request and sends no telemetry; when nothing fits, the turn is left unchanged.
 - **Supported hosts.** Claude Code, Codex, Cursor and Hermes Agent, each with its own hooks file.
-  Cursor runs the hooks in its desktop app, and [Tested hosts](README.md#tested-hosts) lists the host versions this release was tested on.
+  On Cursor the note is not yet confirmed, as [README.md](README.md) explains.
 - **No root `plugin.json`.** The plugin ships no Agent Plugins manifest at its root, because Codex loads no plugin hooks when one is present.
   Claude Code, Codex and Cursor read their own manifests in `.claude-plugin/`, `.codex-plugin/` and `.cursor-plugin/`; a client that reads only the root `plugin.json` no longer finds the plugin, which is why this is a major version.
 - **Hook trust on Codex.** Codex asks you to review and trust the plugin's hooks before they run; [`docs/install.md`](docs/install.md) explains why and how.
